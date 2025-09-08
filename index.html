@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>برنامه بررسی اشتراک</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn&display=swap');
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: linear-gradient(135deg, #5a2a83, #0b8793);
+            color: #f0f0f0;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 20px;
+            overflow-x: hidden;
+        }
+        #login-section {
+            background: rgba(255 255 255 / 0.1);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 32px 24px 48px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            text-align: center;
+        }
+        #login-section h1 { margin-bottom: 24px; font-weight: 900; font-size: 1.8rem; letter-spacing: 1px; }
+        #login-section label { display: block; font-size: 1rem; margin-bottom: 8px; text-align: right; }
+        #login-section input[type="password"] {
+            width: 100%;
+            font-size: 1.2rem;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: none;
+            outline: none;
+            transition: box-shadow 0.3s ease;
+            margin-bottom: 24px;
+            direction: ltr;
+            text-align: left;
+        }
+        #login-section input[type="password"]:focus {
+            box-shadow: 0 0 8px 2px #7f51f8;
+            background: rgba(255 255 255 / 0.15);
+            color: white;
+        }
+        #login-section button {
+            font-size: 1.15rem;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #7f51f8, #0b8793);
+            color: white;
+            font-weight: 700;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+            user-select: none;
+            min-width: 140px;
+        }
+        #login-section button:hover,
+        #login-section button:focus {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px 3px #7f51f8;
+            outline: none;
+        }
+        #login-section .message {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            min-height: 44px;
+            font-weight: 600;
+        }
+        #login-section .error { color: #ff5f5f; }
+        #login-section .success { color: #7df87d; }
+        #login-section .info { color: #a0c4ff; }
+
+        @media (max-width: 480px) {
+            #login-section { padding: 24px 16px 40px; max-width: 100%; }
+            #login-section h1 { font-size: 1.5rem; }
+            #login-section button { width: 100%; }
+        }
+
+        #main-section {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            user-select: none;
+        }
+        #main-section img.logo {
+            max-width: 200px;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            margin-bottom: 40px;
+            pointer-events: none;
+            user-select: none;
+            margin-top: 20px;
+        }
+        #main-section .animated-text {
+            font-weight: 900;
+            font-size: 4.5rem;
+            line-height: 1;
+            user-select: none;
+        }
+        #main-section .line-top { animation: slideDown 1.2s ease forwards; }
+        #main-section .line-bottom { animation: slideUp 1.2s ease forwards; animation-delay: 0.3s; }
+        @keyframes slideDown {
+            0% { opacity: 0; transform: translateY(-100vh); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideUp {
+            0% { opacity: 0; transform: translateY(100vh); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 480px) {
+            #main-section .animated-text { font-size: 3rem; margin-bottom: 16px; }
+            #main-section img.logo { margin-bottom: 32px; }
+        }
+
+        #dns-buttons { margin-top: 24px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+        #dns-buttons button {
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            background: linear-gradient(135deg, #7f51f8, #0b8793);
+            color: white;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+        }
+        #dns-buttons button:hover,
+        #dns-buttons button:focus {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px 3px #7f51f8;
+            outline: none;
+        }
+
+        #dns-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        #dns-modal.active { display: flex; }
+        #dns-modal .modal-content {
+            background: rgba(255 255 255 / 0.1);
+            backdrop-filter: blur(12px);
+            padding: 24px 32px;
+            border-radius: 20px;
+            max-width: 320px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+            color: #f0f0f0;
+            position: relative;
+            user-select: text;
+        }
+        #dns-modal .modal-content h2 { margin-bottom: 20px; font-weight: 900; font-size: 1.6rem; }
+        #dns-modal .modal-content p {
+            font-size: 1.3rem;
+            word-break: break-word;
+            margin-bottom: 32px;
+            font-family: monospace;
+            background: rgba(0,0,0,0.2);
+            padding: 12px 16px;
+            border-radius: 12px;
+        }
+        #dns-modal .modal-close-btn {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: transparent;
+            border: none;
+            color: #f0f0f0;
+            font-size: 1.8rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        #dns-modal .modal-close-btn:hover,
+        #dns-modal .modal-close-btn:focus { color: #7f51f8; outline: none; }
+
+        #subscription-info { font-size: 1.3rem; font-weight: 700; margin-bottom: 24px; color: #7df87d; user-select: none; }
+    </style>
+</head>
+<body>
+<main>
+    <section id="login-section" role="main" aria-labelledby="main-title">
+        <h1 id="main-title">رمز عبور را وارد کنید</h1>
+        <form id="login-form" aria-describedby="desc-text">
+            <label for="password-input">رمز عبور خود را وارد کنید:</label>
+            <input
+                type="password"
+                id="password-input"
+                name="password"
+                autocomplete="off"
+                aria-required="true"
+                aria-invalid="false"
+                placeholder="رمز عبور"
+                inputmode="text"
+            />
+            <button type="submit" aria-label="بررسی اشتراک">بررسی</button>
+        </form>
+        <div id="message" class="message" role="alert" aria-live="polite" tabindex="0"></div>
+    </section>
+
+    <section id="main-section" aria-label="صفحه اصلی Winston DNS">
+        <div id="subscription-info" aria-live="polite" role="status" tabindex="0"></div>
+        <img
+            src="https://s6.uupload.ir/files/img_20250908_225852_932_g73t.jpg"
+            alt="لوگو جدید"
+            class="logo"
+            draggable="false"
+            loading="lazy"
+        />
+        <div aria-live="polite" aria-atomic="true">
+            <div class="animated-text line-top" aria-label="Winston">Winston</div>
+            <div class="animated-text line-bottom" aria-label="DNS">DNS</div>
+        </div>
+
+        <div id="dns-buttons" role="region" aria-label="دکمه‌های تولید DNS رندوم">
+            <button id="dns-level1-btn" aria-haspopup="dialog" aria-controls="dns-modal" aria-label="تولید DNS سطح ۱">DNS LEVEL1</button>
+            <button id="dns-level2-btn" aria-haspopup="dialog" aria-controls="dns-modal" aria-label="تولید DNS سطح ۲">DNS LEVEL2</button>
+        </div>
+    </section>
+</main>
+
+<div id="dns-modal" role="dialog" aria-modal="true" aria-labelledby="dns-modal-title" tabindex="-1">
+    <div class="modal-content">
+        <button class="modal-close-btn" aria-label="بستن پنجره">&times;</button>
+        <h2 id="dns-modal-title">DNS تولید شده را بردارید</h2>
+        <p id="dns-result" tabindex="0"></p>
+    </div>
+</div>
+
+<script>
+(() => {
+    'use strict';
+
+    const validPasswords = [
+        'anjssbj85', 'asdfhk30', 'g1hskbe23', 'Avjiwlb20', 'ehkdb10', 'sgyakn7', 'shishwuon3'
+    ];
+
+    const form = document.getElementById('login-form');
+    const input = document.getElementById('password-input');
+    const message = document.getElementById('message');
+    const loginSection = document.getElementById('login-section');
+    const mainSection = document.getElementById('main-section');
+    const subscriptionInfo = document.getElementById('subscription-info');
+
+    const dnsLevel1Btn = document.getElementById('dns-level1-btn');
+    const dnsLevel2Btn = document.getElementById('dns-level2-btn');
+    const dnsModal = document.getElementById('dns-modal');
+    const dnsResult = document.getElementById('dns-result');
+    const dnsModalCloseBtn = dnsModal.querySelector('.modal-close-btn');
+
+    const DNS_LIMITS = { 1:3, 2:2 };
+
+    function getTodayDateString() {
+        const d = new Date();
+        let month = d.getMonth() + 1;
+        let day = d.getDate();
+        month = month < 10 ? '0'+month : month;
+        day = day < 10 ? '0'+day : day;
+        return d.getFullYear()+'-'+month+'-'+day;
+    }
+
+    function getDnsUsage(level) {
+        const countKey = `dnsLevel${level}Count`;
+        const dateKey = `dnsLevel${level}Date`;
+        const today = getTodayDateString();
+        let storedDate = localStorage.getItem(dateKey);
+        let storedCount = parseInt(localStorage.getItem(countKey)) || 0;
+        if(storedDate !== today){
+            localStorage.setItem(countKey,'0');
+            localStorage.setItem(dateKey,today);
+            return 0;
+        }
+        return storedCount;
+    }
+
+    function incrementDnsUsage(level) {
+        const countKey = `dnsLevel${level}Count`;
+        const dateKey = `dnsLevel${level}Date`;
+        const today = getTodayDateString();
+        let storedDate = localStorage.getItem(dateKey);
+        let storedCount = parseInt(localStorage.getItem(countKey)) || 0;
+        if(storedDate !== today){
+            storedCount=1;
+            localStorage.setItem(dateKey,today);
+            localStorage.setItem(countKey,'1');
+        }else{
+            storedCount++;
+            localStorage.setItem(countKey,storedCount.toString());
+        }
+        return storedCount;
+    }
+
+    function canGetDns(level){ return getDnsUsage(level)<DNS_LIMITS[level]; }
+
+    function showMessage(text,type='info'){ message.textContent=text; message.className='message '+type; message.focus(); }
+
+    function generateRandomIP(version){
+        function randomByte(){ return Math.floor(Math.random()*256); }
+        if(version===1){
+            const baseOptions=[[8,8],[1,1],[208,67],[9,9]];
+            const base=baseOptions[Math.floor(Math.random()*baseOptions.length)];
+            return `${base[0]}.${base[1]}.${randomByte()}.${randomByte()}`;
+        }else{
+            let octets;
+            do{
+                octets=[randomByte(),randomByte(),randomByte(),randomByte()];
+            }while(octets[0]===0||octets[0]===10||octets[0]===127||(octets[0]>=224&&octets[0]<=239)||(octets[0]===169&&octets[1]===254)||(octets[0]>=240));
+            return octets.join('.');
+        }
+    }
+
+    function openDnsModal(level){
+        if(!canGetDns(level)){ alert(`شما دیگر قادر به گرفتن DNS سطح ${level} در امروز نیستید.`); return; }
+        let dnsIP=generateRandomIP(level);
+        dnsResult.textContent=dnsIP;
+        dnsModal.classList.add('active');
+        dnsModal.focus();
+        incrementDnsUsage(level);
+    }
+
+    dnsModalCloseBtn.addEventListener('click',()=>{ dnsModal.classList.remove('active'); dnsModalCloseBtn.blur(); });
+    dnsModal.addEventListener('click',e=>{ if(e.target===dnsModal){ dnsModal.classList.remove('active'); } });
+    document.addEventListener('keydown',e=>{ if(e.key==="Escape"&&dnsModal.classList.contains('active')){ dnsModal.classList.remove('active'); } });
+    dnsLevel1Btn.addEventListener('click',()=>openDnsModal(1));
+    dnsLevel2Btn.addEventListener('click',()=>openDnsModal(2));
+
+    function extractDays(password){
+        const subscriptionLengths={
+            'anjssbj85':85,'asdfhk30':30,'g1hskbe23':23,'Avjiwlb20':20,'ehkdb10':10,'sgyakn7':7,'shishwuon3':3
+        };
+        return subscriptionLengths[password]||0;
+    }
+
+    form.addEventListener('submit',e=>{
+        e.preventDefault();
+        const entered=input.value.trim();
+        if(!entered){ showMessage('لطفا رمز عبور را وارد کنید.','error'); input.setAttribute('aria-invalid','true'); return; }
+        input.setAttribute('aria-invalid','false');
+
+        if(!validPasswords.includes(entered)){ showMessage('رمز عبور معتبر نیست. لطفا دوباره تلاش کنید.','error'); return; }
+
+        const daysLeft=extractDays(entered);
+
+        if(daysLeft>0){
+            showMessage(`اشتراک شما فعال است. ${daysLeft} روز باقی مانده.`,'success');
+            subscriptionInfo.textContent=`اشتراک شما فعال است. ${daysLeft} روز باقی مانده.`;
+            setTimeout(()=>{
+                subscriptionInfo.textContent='';
+                loginSection.style.display='none';
+                mainSection.style.display='flex';
+            },3000);
+        }else{
+            showMessage('اشتراک شما منقضی شده است.','error');
+        }
+    });
+})();
+</script>
+</body>
+</html>
